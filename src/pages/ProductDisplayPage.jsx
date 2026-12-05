@@ -11,6 +11,7 @@ import image2 from "../assets/Best_Prices_Offers.png";
 import image3 from "../assets/Wide_Assortment.png";
 import { pricewithDiscount } from "../utils/PriceWithDiscount";
 import AddToCartButton from "../components/AddToCartButton";
+import PageSkeleton from "../components/PageSkeleton";
 
 const ProductDisplayPage = () => {
   const { productId } = useParams();
@@ -20,7 +21,7 @@ const ProductDisplayPage = () => {
     image: [],
   });
   const [image, setImage] = useState(0);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const imageContainer = useRef();
 
  const fetchProductDetails = async () => {
@@ -55,6 +56,9 @@ const ProductDisplayPage = () => {
   }
 }, [actualProductId]);
 
+  if (loading) {
+    return <PageSkeleton variant='details' label='Loading product details' />;
+  }
 
   const handleScrollRight = () => {
     imageContainer.current.scrollLeft += 100;
@@ -65,7 +69,7 @@ const ProductDisplayPage = () => {
   };
   // console.log("details===>",data)
   return (
-    <section className="container mx-auto p-4 grid lg:grid-cols-2 bg-blue-200">
+    <section className="w-full p-4 grid lg:grid-cols-2 bg-blue-200">
       {/* Left Side: Images */}
       <div>
         <div className="bg-white lg:min-h-[65vh] lg:max-h-[65vh] rounded min-h-56 max-h-56 h-full w-full">

@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import Axios from "../utils/Axios";
 import SummaryApi from "../common/SummaryApi";
 import { useDispatch, useSelector } from "react-redux";
@@ -14,28 +14,46 @@ import { handleAllOrders } from "../store/adminOrdersSlice";
 export const GlobalContext = createContext(null);
 export const useGlobalContext = () => useContext(GlobalContext);
 
-const GlobalProvider = ( {children} ) => {
+const GlobalProvider = ({ children, loadingUser }) => {
   const dispatch = useDispatch();
   const [totalPrice, setTotalPrice] = useState(0);
   const [notDiscountTotalPrice, setNotDiscountTotalPrice] = useState(0);
   const [totalQty, setTotalQty] = useState(0);
+  const [loadingCart, setLoadingCart] = useState(true);
+  const [errorLoadingCart, setErrorLoadingCart] = useState(false);
+  const [loadingAddress, setLoadingAddress] = useState(true);
+  const [errorLoadingAddress, setErrorLoadingAddress] = useState(false);
+  const [loadingOrder, setLoadingOrder] = useState(true);
+  const [errorLoadingOrder, setErrorLoadingOrder] = useState(false);
 
   const cartItem = useSelector((state) => state.cartItem.cart);
   const user = useSelector((state) => state?.user);
 
-  const fetchCartItem = async () => {
+  const fetchCartItem = useCallback(async () => {
+    if (!user?.user_id) {
+      setLoadingCart(false);
+      return;
+    }
+
     try {
+      setLoadingCart(true);
+      setErrorLoadingCart(false);
       const response = await Axios({ ...SummaryApi.getCartItem,
         data: { user_id: user.user_id },
        });
       const { data: responseData } = response;
       if (responseData.success) {
         dispatch(handleAddItemCart(responseData.data));
+      } else {
+        setErrorLoadingCart(true);
       }
     } catch (error) {
-      console.log(error);
+      setErrorLoadingCart(true);
+      AxiosToastError(error);
+    } finally {
+      setLoadingCart(false);
     }
-  };
+  }, [dispatch, user?.user_id]);
 
   const updateCartItem = async (cartItemId, quantity) => {
     try {
@@ -96,19 +114,32 @@ const GlobalProvider = ( {children} ) => {
     dispatch(handleAddItemCart([]));
   };
 
-  const fetchAddress = async () => {
+  const fetchAddress = useCallback(async () => {
+    if (!user?.user_id) {
+      setLoadingAddress(false);
+      return;
+    }
+
     try {
+      setLoadingAddress(true);
+      setErrorLoadingAddress(false);
       const response = await Axios({ ...SummaryApi.getAddress });
       const { data: responseData } = response;
       if (responseData.success) {
         dispatch(handleAddAddress(responseData.data));
+      } else {
+        setErrorLoadingAddress(true);
       }
     } catch (error) {
-      // silently ignore
-      console.log(error)
+      setErrorLoadingAddress(true);
+      AxiosToastError(error);
+    } finally {
+      setLoadingAddress(false);
     }
-  };
+  }, [dispatch, user?.user_id]);
   const fetchAllOrders = async () => {
+  if (!user?.user_id) return;
+
   try {
     const response = await Axios({ ...SummaryApi.getAllOrders });
     const { data: responseData } = response;
@@ -133,25 +164,50 @@ const GlobalProvider = ( {children} ) => {
     console.error("Fetch All Orders Error:", error);
   }
 };
-  const fetchOrder = async () => {
+  const fetchOrder = useCallback(async () => {
+  if (!user?.user_id) {
+    setLoadingOrder(false);
+    return;
+  }
+
     try {
+      setLoadingOrder(true);
+      setErrorLoadingOrder(false);
       const response = await Axios({ ...SummaryApi.getOrderItems,data: { user_id: user.user_id } });
       const { data: responseData } = response;
       if (responseData.success) {
         dispatch(setOrder(responseData.data));
+      } else {
+        setErrorLoadingOrder(true);
       }
     } catch (error) {
-      console.log(error);
+      setErrorLoadingOrder(true);
+      AxiosToastError(error);
+    } finally {
+      setLoadingOrder(false);
     }
-  };
+  }, [dispatch, user?.user_id]);
  
  
 
   useEffect(() => {
+    if (!user?.user_id) {
+      dispatch(handleAddItemCart([]));
+      dispatch(handleAddAddress([]));
+      dispatch(setOrder([]));
+      setLoadingCart(false);
+      setLoadingAddress(false);
+      setLoadingOrder(false);
+      setErrorLoadingCart(false);
+      setErrorLoadingAddress(false);
+      setErrorLoadingOrder(false);
+      return;
+    }
+
     fetchCartItem();
     fetchAddress();
     fetchOrder();
-  }, [user]);
+  }, [dispatch, fetchCartItem, fetchAddress, fetchOrder, user?.user_id]);
 
   return (
     <GlobalContext.Provider
@@ -162,6 +218,13 @@ const GlobalProvider = ( {children} ) => {
         fetchAddress,
         fetchAllOrders,
         fetchOrder,
+        loadingUser,
+        loadingCart,
+        errorLoadingCart,
+        loadingAddress,
+        errorLoadingAddress,
+        loadingOrder,
+        errorLoadingOrder,
         totalPrice,
         totalQty,
         notDiscountTotalPrice,

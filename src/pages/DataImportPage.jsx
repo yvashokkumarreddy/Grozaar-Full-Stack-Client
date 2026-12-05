@@ -1,16 +1,17 @@
-import DownloadTemplateButton from "../components/DataImport";
+import ProductImportPanel from "../components/ProductImportPanel";
 
 const DataImportPage = () => {
   return (
-    <div className="p-6">
-      <div className="flex justify-between items-center border-b pb-4 mb-6">
-        <h1 className="text-2xl font-bold">Data Import</h1>
-        <DownloadTemplateButton />
+    <section className="mx-auto w-full max-w-5xl space-y-5">
+      <header className="border-b border-slate-100 pb-4">
+        <p className="text-xs font-semibold uppercase tracking-wide text-blue-700">Catalog</p>
+        <h1 className="mt-1 text-2xl font-semibold text-slate-900">Product Data Import</h1>
+        <p className="mt-1 text-sm text-slate-600">Upload products from a completed template workbook.</p>
+      </header>
+      <div className='rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-5'>
+        <ProductImportPanel />
       </div>
-      <div>
-        <p className="text-gray-600">Upload your product data Excel file here.</p>
-      </div>
-    </div>
+    </section>
   );
 };
 

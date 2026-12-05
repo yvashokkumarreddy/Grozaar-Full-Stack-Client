@@ -1,8 +1,8 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap');
 
 html{
     scroll-behavior: smooth;
@@ -10,9 +10,242 @@ html{
 
 body{
     font-family: "Poppins", sans-serif;
-    font-weight: 100;
+    font-weight: 400;
     font-style: normal;
-    @apply bg-blue-50 text-neutral-700 scroll-smooth
+    @apply bg-blue-50 text-neutral-700 scroll-smooth;
+    color: #334155;
+}
+
+.text-primary-200{
+    color: #8a5a00;
+}
+
+.text-slate-400,
+.text-gray-400,
+.text-neutral-400{
+    color: #64748b;
+}
+
+html.dark{
+    color-scheme: dark;
+}
+
+html.dark body{
+    background-color: #0b1220;
+    color: #e2e8f0;
+}
+
+html.dark .bg-white{
+    background-color: #111d2d;
+}
+
+html.dark .bg-slate-50,
+html.dark .bg-blue-50,
+html.dark .bg-gray-50{
+    background-color: #121f31;
+}
+
+html.dark .bg-neutral-50{
+    background-color: #121f31;
+}
+
+html.dark .bg-slate-100,
+html.dark .bg-blue-100,
+html.dark .bg-gray-100{
+    background-color: #1b2b40;
+}
+
+html.dark .bg-neutral-100{
+    background-color: #1b2b40;
+}
+
+html.dark .bg-blue-200,
+html.dark .bg-gray-200,
+html.dark .bg-slate-200,
+html.dark .bg-neutral-200{
+    background-color: #203650;
+}
+
+html.dark .bg-blue-300,
+html.dark .bg-gray-300,
+html.dark .bg-slate-300,
+html.dark .bg-neutral-300{
+    background-color: #294663;
+}
+
+html.dark .bg-blue-400{
+    background-color: #315a7e;
+}
+
+html.dark .bg-blue-500{
+    background-color: #16466f;
+}
+
+html.dark .bg-green-50,
+html.dark .bg-emerald-50{
+    background-color: #102a21;
+}
+
+html.dark .bg-green-100,
+html.dark .bg-emerald-100{
+    background-color: #16392d;
+}
+
+html.dark .bg-red-50{
+    background-color: #351c26;
+}
+
+html.dark .bg-red-100{
+    background-color: #48232d;
+}
+
+html.dark .bg-amber-50,
+html.dark .bg-yellow-50{
+    background-color: #352b16;
+}
+
+html.dark .bg-amber-100,
+html.dark .bg-yellow-100{
+    background-color: #493918;
+}
+
+html.dark .bg-orange-50,
+html.dark .bg-orange-100{
+    background-color: #3b2b1f;
+}
+
+html.dark .bg-orange-500,
+html.dark .bg-orange-600,
+html.dark .bg-orange-700{
+    background-color: #9a3412;
+}
+
+html.dark .bg-primary-100,
+html.dark .bg-primary-200{
+    color: #1e293b;
+}
+
+html.dark .text-slate-900,
+html.dark .text-gray-900,
+html.dark .text-neutral-900{
+    color: #f8fafc;
+}
+
+html.dark .text-slate-800,
+html.dark .text-gray-800,
+html.dark .text-neutral-800{
+    color: #e2e8f0;
+}
+
+html.dark .text-slate-200,
+html.dark .text-gray-200,
+html.dark .text-neutral-200{
+    color: #cbd5e1;
+}
+
+html.dark .text-slate-700,
+html.dark .text-slate-600,
+html.dark .text-gray-700,
+html.dark .text-gray-600,
+html.dark .text-neutral-700,
+html.dark .text-neutral-600{
+    color: #cbd5e1;
+}
+
+html.dark .text-slate-500,
+html.dark .text-gray-500,
+html.dark .text-neutral-500,
+html.dark .text-slate-400,
+html.dark .text-gray-400,
+html.dark .text-neutral-400,
+html.dark .text-slate-300,
+html.dark .text-gray-300,
+html.dark .text-neutral-300{
+    color: #9aaabd;
+}
+
+html.dark .text-blue-500{
+    color: #93c5fd;
+}
+
+html.dark .text-blue-900,
+html.dark .text-blue-800,
+html.dark .text-blue-700,
+html.dark .text-blue-600{
+    color: #a8d1ff;
+}
+
+html.dark .text-green-800,
+html.dark .text-green-700,
+html.dark .text-emerald-800,
+html.dark .text-emerald-700{
+    color: #86efac;
+}
+
+html.dark .text-red-800,
+html.dark .text-red-700,
+html.dark .text-red-600{
+    color: #fda4af;
+}
+
+html.dark .text-amber-800,
+html.dark .text-amber-700,
+html.dark .text-yellow-800,
+html.dark .text-yellow-700{
+    color: #fcd34d;
+}
+
+html.dark .text-orange-800,
+html.dark .text-orange-700,
+html.dark .text-orange-600,
+html.dark .text-purple-500{
+    color: #fdba74;
+}
+
+html.dark .text-primary-200{
+    color: #fcd34d;
+}
+
+html.dark .border,
+html.dark [class*="border-slate-"],
+html.dark [class*="border-blue-"],
+html.dark [class*="border-gray-"],
+html.dark [class*="border-neutral-"]{
+    border-color: #33465d;
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea{
+    color: #e2e8f0;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder{
+    color: #94a3b8;
+}
+
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-blue-50:hover,
+html.dark .hover\:bg-gray-50:hover{
+    background-color: #203650;
+}
+
+html.dark .hover\:bg-slate-100:hover,
+html.dark .hover\:bg-blue-100:hover,
+html.dark .hover\:bg-gray-100:hover,
+html.dark .hover\:bg-green-100:hover{
+    background-color: #294663;
+}
+
+html.dark .hover\:bg-orange-600:hover,
+html.dark .hover\:bg-orange-700:hover{
+    background-color: #c2410c;
+}
+
+:where(a, button, input, select, textarea, [tabindex]):focus-visible{
+    outline: 3px solid #ffbf00;
+    outline-offset: 2px;
 }
 
 .scrollbar-none::-webkit-scrollbar{

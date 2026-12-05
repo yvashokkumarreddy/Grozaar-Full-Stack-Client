@@ -1,6 +1,5 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import EditProductAdmin from './EditProductAdmin'
-import CofirmBox from './CofirmBox'
 import { IoClose } from 'react-icons/io5'
 import SummaryApi from '../common/SummaryApi'
 import Axios from '../utils/Axios'
@@ -10,6 +9,7 @@ import toast from 'react-hot-toast'
 const ProductCardAdmin = ({ data, fetchProductData }) => {
   const [editOpen,setEditOpen]= useState(false)
   const [openDelete,setOpenDelete] = useState(false)
+  const [deleting,setDeleting] = useState(false)
 
   const handleDeleteCancel  = ()=>{
       setOpenDelete(false)
@@ -17,6 +17,7 @@ const ProductCardAdmin = ({ data, fetchProductData }) => {
 
   const handleDelete = async()=>{
     try {
+      setDeleting(true)
       const response = await Axios({
         ...SummaryApi.deleteProduct,
         data : {
@@ -35,22 +36,25 @@ const ProductCardAdmin = ({ data, fetchProductData }) => {
       }
     } catch (error) {
       AxiosToastError(error)
+    } finally {
+      setDeleting(false)
     }
   }
   return (
-    <div className='w-36 p-4 bg-white rounded'>
-        <div>
+    <article className='min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white p-3 shadow-sm'>
+        <div className='flex h-36 items-center justify-center rounded-lg bg-slate-50 p-2'>
             <img
                src={data?.image[0]}  
                alt={data?.name}
-               className='w-full h-full object-scale-down'
+               loading='lazy'
+               className='h-full w-full object-contain'
             />
         </div>
-        <p className='text-ellipsis line-clamp-2 font-medium'>{data?.name}</p>
-        <p className='text-slate-400'>{data?.unit}</p>
-        <div className='grid grid-cols-2 gap-3 py-2'>
-          <button onClick={()=>setEditOpen(true)} className='border px-1 py-1 text-sm border-green-600 bg-green-100 text-green-800 hover:bg-green-200 rounded'>Edit</button>
-          <button onClick={()=>setOpenDelete(true)} className='border px-1 py-1 text-sm border-red-600 bg-red-100 text-red-600 hover:bg-red-200 rounded'>Delete</button>
+        <p className='mt-3 line-clamp-2 min-h-10 break-words font-medium text-slate-900'>{data?.name}</p>
+        <p className='text-sm text-slate-500'>{data?.unit}</p>
+        <div className='grid grid-cols-2 gap-2 py-3'>
+          <button type='button' aria-label={`Edit ${data?.name}`} onClick={()=>setEditOpen(true)} className='min-h-10 rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-1 text-sm font-semibold text-emerald-800 transition hover:bg-emerald-100'>Edit</button>
+          <button type='button' aria-label={`Delete ${data?.name}`} onClick={()=>setOpenDelete(true)} className='min-h-10 rounded-lg border border-red-200 bg-red-50 px-2 py-1 text-sm font-semibold text-red-700 transition hover:bg-red-100'>Delete</button>
         </div>
 
         {
@@ -61,24 +65,24 @@ const ProductCardAdmin = ({ data, fetchProductData }) => {
 
         {
           openDelete && (
-            <section className='fixed top-0 left-0 right-0 bottom-0 bg-neutral-600 z-50 bg-opacity-70 p-4 flex justify-center items-center '>
-                <div className='bg-white p-4 w-full max-w-md rounded-md'>
+            <section className='fixed inset-0 z-50 flex items-center justify-center bg-neutral-900/60 p-4'>
+                <div role='dialog' aria-modal='true' aria-labelledby='delete-product-title' className='w-full max-w-md rounded-xl bg-white p-4 shadow-xl'>
                     <div className='flex items-center justify-between gap-4'>
-                        <h3 className='font-semibold'>Permanent Delete</h3>
-                        <button onClick={()=>setOpenDelete(false)}>
+                        <h3 id='delete-product-title' className='font-semibold text-slate-900'>Permanent Delete</h3>
+                        <button type='button' aria-label='Close delete product dialog' onClick={()=>setOpenDelete(false)} className='rounded-lg p-2 text-slate-600 hover:bg-slate-100'>
                           <IoClose size={25}/>
                         </button>
                     </div>
                     <p className='my-2'>Are you sure want to delete permanent ?</p>
-                    <div className='flex justify-end gap-5 py-4'>
-                      <button onClick={handleDeleteCancel} className='border px-3 py-1 rounded bg-red-100 border-red-500 text-red-500 hover:bg-red-200'>Cancel</button>
-                      <button onClick={handleDelete} className='border px-3 py-1 rounded bg-green-100 border-green-500 text-green-500 hover:bg-green-200'>Delete</button>
+                    <div className='flex flex-wrap justify-end gap-3 py-4'>
+                      <button type='button' onClick={handleDeleteCancel} className='min-h-10 rounded-lg border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50'>Cancel</button>
+                      <button type='button' disabled={deleting} onClick={handleDelete} className='min-h-10 rounded-lg bg-red-700 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-800 disabled:cursor-not-allowed disabled:opacity-60'>{deleting ? 'Deleting...' : 'Delete'}</button>
                     </div>
                 </div>
             </section>
           )
         }
-    </div>
+    </article>
   )
 }
 

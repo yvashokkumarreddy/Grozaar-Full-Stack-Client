@@ -31,11 +31,11 @@ const Search = () => {
     }
 
   return (
-    <div className='w-full  min-w-[300px] lg:min-w-[420px] h-10 lg:h-10 rounded-lg border overflow-hidden flex items-center text-neutral-500 bg-blue-100 group focus-within:border-primary-200 '>
+    <div className='group flex h-10 w-full min-w-0 items-center overflow-hidden rounded-xl border border-blue-100 bg-white text-slate-600 shadow-sm transition focus-within:border-blue-300 focus-within:ring-2 focus-within:ring-blue-100 lg:min-w-[420px]'>
         <div>
             {
                 (isMobile && isSearchPage ) ? (
-                    <Link to={"/"} className='flex justify-center items-center h-full p-2 m-1 group-focus-within:text-primary-200 bg-blue-100 rounded-full shadow-md'>
+                    <Link to={"/"} className='m-1 flex h-full items-center justify-center rounded-full bg-blue-50 p-2 text-blue-700 group-focus-within:text-blue-600'>
                         <FaArrowLeft size={20}/>
                     </Link>
                 ) :(

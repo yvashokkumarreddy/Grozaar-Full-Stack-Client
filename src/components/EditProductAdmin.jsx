@@ -153,12 +153,12 @@ const EditProductAdmin = ({ close ,data : propsData,fetchProductData}) => {
   }
 
   return (
-    <section className='fixed top-0 right-0 left-0 bottom-0 bg-black z-50 bg-opacity-70 p-4'>
-      <div className='bg-white w-full p-4 max-w-2xl mx-auto rounded overflow-y-auto h-full max-h-[95vh]'>
+    <section className='fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-3 sm:p-6'>
+      <div role='dialog' aria-modal='true' aria-labelledby='edit-product-title' className='my-auto max-h-[calc(100dvh-1.5rem)] w-full max-w-3xl overflow-y-auto rounded-xl bg-white p-4 shadow-xl sm:p-6'>
         <section className=''>
-          <div className='p-2   bg-white shadow-md flex items-center justify-between'>
-            <h2 className='font-semibold'>Upload Product</h2>
-            <button onClick={close}>
+          <div className='sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white py-2'>
+            <h2 id='edit-product-title' className='font-semibold text-slate-900'>Edit Product</h2>
+            <button type='button' aria-label='Close edit product dialog' onClick={close} className='rounded-lg p-2 text-slate-600 transition hover:bg-slate-100'>
               <IoClose size={20}/>
             </button>
           </div>
@@ -174,7 +174,7 @@ const EditProductAdmin = ({ close ,data : propsData,fetchProductData}) => {
                   value={data.name}
                   onChange={handleChange}
                   required
-                  className='bg-blue-50 p-2 outline-none border focus-within:border-primary-200 rounded'
+                  className='min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 outline-none focus:border-blue-500'
                 />
               </div>
               <div className='grid gap-1'>
@@ -189,7 +189,7 @@ const EditProductAdmin = ({ close ,data : propsData,fetchProductData}) => {
                   required
                   multiple
                   rows={3}
-                  className='bg-blue-50 p-2 outline-none border focus-within:border-primary-200 rounded resize-none'
+                  className='min-h-28 rounded-lg border border-slate-300 bg-white px-3 py-2 outline-none focus:border-blue-500 resize-y'
                 />
               </div>
               <div>

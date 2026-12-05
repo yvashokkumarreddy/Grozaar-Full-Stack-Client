@@ -1,34 +1,43 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import Axios from '../utils/Axios'
 import SummaryApi from '../common/SummaryApi'
 import toast from 'react-hot-toast'
+import {
+  downloadProductImportTemplate,
+  getProductImportErrorMessage,
+} from '../utils/productImport'
+
+const saveBlob = (blob, filename) => {
+  const url = window.URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  document.body.appendChild(link)
+  link.click()
+  link.remove()
+  window.setTimeout(() => window.URL.revokeObjectURL(url), 1000)
+}
 
 const DownloadTemplateButton = () => {
   const [loading, setLoading] = useState(false)
+  const navigate = useNavigate()
 
   const handleDownload = async () => {
+    if (loading) return
     setLoading(true)
     try {
-      const response = await Axios({
-        ...SummaryApi.dataImports,
-        responseType: 'blob', // important for downloading files
+      await downloadProductImportTemplate({
+        client: Axios,
+        templateApi: SummaryApi.dataImports,
+        saveFile: saveBlob,
       })
-
-      const blob = new Blob([response.data], {
-        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-      })
-      const url = window.URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.setAttribute('download', 'Product_Import_Template.xlsx')
-      document.body.appendChild(link)
-      link.click()
-      link.remove()
-
       toast.success('Template downloaded successfully!')
     } catch (err) {
-      console.error('Download error:', err)
-      toast.error('Failed to download template')
+      toast.error(getProductImportErrorMessage(err))
+      if (err?.response?.status === 401) {
+        navigate('/login')
+      }
     } finally {
       setLoading(false)
     }

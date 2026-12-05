@@ -1,4 +1,3 @@
-import React from 'react'
 import { useForm } from "react-hook-form"
 import Axios from '../utils/Axios'
 import SummaryApi from '../common/SummaryApi'
@@ -51,11 +50,11 @@ const EditAddressDetails = ({close, data}) => {
         }
     }
   return (
-    <section className='bg-black fixed top-0 left-0 right-0 bottom-0 z-50 bg-opacity-70 h-screen overflow-auto'>
-        <div className='bg-white p-4 w-full max-w-lg mt-8 mx-auto rounded'>
+    <section className='fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-3 sm:p-6'>
+        <div role='dialog' aria-modal='true' aria-labelledby='edit-address-title' className='my-auto max-h-[calc(100dvh-1.5rem)] w-full max-w-lg overflow-y-auto rounded-xl bg-white p-4 shadow-xl sm:p-6'>
             <div className='flex justify-between items-center gap-4'>
-                <h2 className='font-semibold'>Edit Address</h2>
-                <button onClick={close} className='hover:text-red-500'>
+                <h2 id='edit-address-title' className='font-semibold text-slate-900'>Edit Address</h2>
+                <button type='button' aria-label='Close edit address dialog' onClick={close} className='rounded-lg p-2 text-slate-600 transition hover:bg-slate-100 hover:text-red-600'>
                     <IoClose  size={25}/>
                 </button>
             </div>
@@ -65,7 +64,7 @@ const EditAddressDetails = ({close, data}) => {
                     <input
                         type='text'
                         id='addressline' 
-                        className='border bg-blue-50 p-2 rounded'
+                        className='min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2'
                         {...register("address_line",{required : true})}
                     />
                 </div>
@@ -74,7 +73,7 @@ const EditAddressDetails = ({close, data}) => {
                     <input
                         type='text'
                         id='city' 
-                        className='border bg-blue-50 p-2 rounded'
+                        className='min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2'
                         {...register("city",{required : true})}
                     />
                 </div>
@@ -83,7 +82,7 @@ const EditAddressDetails = ({close, data}) => {
                     <input
                         type='text'
                         id='state' 
-                        className='border bg-blue-50 p-2 rounded'
+                        className='min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2'
                         {...register("state",{required : true})}
                     />
                 </div>
@@ -92,7 +91,7 @@ const EditAddressDetails = ({close, data}) => {
                     <input
                         type='text'
                         id='pincode' 
-                        className='border bg-blue-50 p-2 rounded'
+                        className='min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2'
                         {...register("pincode",{required : true})}
                     />
                 </div>
@@ -101,7 +100,7 @@ const EditAddressDetails = ({close, data}) => {
                     <input
                         type='text'
                         id='country' 
-                        className='border bg-blue-50 p-2 rounded'
+                        className='min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2'
                         {...register("country",{required : true})}
                     />
                 </div>
@@ -110,12 +109,12 @@ const EditAddressDetails = ({close, data}) => {
                     <input
                         type='text'
                         id='mobile' 
-                        className='border bg-blue-50 p-2 rounded'
+                        className='min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2'
                         {...register("mobile",{required : true})}
                     />
                 </div>
 
-                <button type='submit' className='bg-primary-200 w-full  py-2 font-semibold mt-4 hover:bg-primary-100'>Submit</button>
+                <button type='submit' className='min-h-11 w-full rounded-lg bg-primary-200 py-2 font-semibold transition hover:bg-primary-100'>Submit</button>
             </form>
         </div>
     </section>

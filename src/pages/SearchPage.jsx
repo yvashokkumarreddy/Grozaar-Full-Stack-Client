@@ -100,23 +100,28 @@ const SearchPage = () => {
   };
 
   return (
-    <section className="bg-white">
-      <div className="container mx-auto p-4">
+    <section className="bg-white" aria-busy={loading}>
+      <div className="w-full p-4">
+        {loading && <p role="status" className="sr-only">Loading search results</p>}
         <p className="font-semibold">Search Results: {data.length}</p>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 py-4 gap-4">
+        <div
+          className="grid grid-cols-2 gap-3 py-4 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6"
+          aria-busy={loading}
+        >
           {data.map((p, index) => (
             <CardProduct
               data={p}
               key={p.productId + "searchProduct" + index} // use numeric productId
               categoryName={getCategoryName(p.categoryId)}
               subCategoryName={getSubCategoryName(p.subCategoryId)}
+              layout="grid"
             />
           ))}
 
           {loading &&
             loadingArrayCard.map((_, index) => (
-              <CardLoading key={"loadingsearchpage" + index} />
+              <CardLoading key={"loadingsearchpage" + index} layout="grid" />
             ))}
         </div>
 

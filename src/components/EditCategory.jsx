@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import { IoClose } from "react-icons/io5";
 import uploadImage from '../utils/UploadImage';
 import Axios from '../utils/Axios';
@@ -53,30 +53,32 @@ const EditCategory = ({close, fetchData,data : CategoryData}) => {
         if(!file){
             return
         }
-        setLoading(true)
-        const response = await uploadImage(file)
-        const { data : ImageResponse } = response
-        setLoading(false)
-        
-        setData((preve)=>{
-            return{
+        try {
+            setLoading(true)
+            const response = await uploadImage(file)
+            const { data : ImageResponse } = response
+            setData((preve)=>({
                 ...preve,
                 image : ImageResponse.data.url
-            }
-        })
+            }))
+        } catch (error) {
+            AxiosToastError(error)
+        } finally {
+            setLoading(false)
+        }
     }
   return (
-    <section className='fixed top-0 bottom-0 left-0 right-0 p-4 bg-neutral-800 bg-opacity-60 flex items-center justify-center'>
-    <div className='bg-white max-w-4xl w-full p-4 rounded'>
+    <section className='fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-neutral-900/60 p-3 sm:p-6'>
+    <div role='dialog' aria-modal='true' aria-labelledby='edit-category-title' className='my-auto max-h-[calc(100dvh-1.5rem)] w-full max-w-2xl overflow-y-auto rounded-xl bg-white p-4 shadow-xl sm:p-6'>
         <div className='flex items-center justify-between'>
-            <h1 className='font-semibold'>Update Category</h1>
-            <button onClick={close} className='w-fit block ml-auto'>
+            <h1 id='edit-category-title' className='font-semibold text-slate-900'>Update Category</h1>
+            <button type='button' aria-label='Close edit category dialog' onClick={close} className='rounded-lg p-2 text-slate-600 transition hover:bg-slate-100'>
                 <IoClose size={25}/>
             </button>
         </div>
         <form className='my-3 grid gap-2' onSubmit={handleSubmit}>
             <div className='grid gap-1'>
-                <label id='categoryName'>Name</label>
+                <label htmlFor='categoryName' className='font-medium text-slate-700'>Name</label>
                 <input
                     type='text'
                     id='categoryName'
@@ -84,11 +86,12 @@ const EditCategory = ({close, fetchData,data : CategoryData}) => {
                     value={data.name}
                     name='name'
                     onChange={handleOnChange}
-                    className='bg-blue-50 p-2 border border-blue-100 focus-within:border-primary-200 outline-none rounded'
+                    required
+                    className='min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 outline-none focus:border-blue-500'
                 />
             </div>
             <div className='grid gap-1'>
-                <p>Image</p>
+                <p className='font-medium text-slate-700'>Image</p>
                 <div className='flex gap-4 flex-col lg:flex-row items-center'>
                     <div className='border bg-blue-50 h-36 w-full lg:w-36 flex items-center justify-center rounded'>
                         {
@@ -104,28 +107,22 @@ const EditCategory = ({close, fetchData,data : CategoryData}) => {
                         }
                         
                     </div>
-                    <label htmlFor='uploadCategoryImage'>
-                        <div  className={`
-                        ${!data.name ? "bg-gray-300" : "border-primary-200 hover:bg-primary-100" }  
-                            px-4 py-2 rounded cursor-pointer border font-medium
-                        `}>
-                            {
-                                loading ? "Loading..." : "Upload Image"
-                            }
-                           
-                        </div>
-
-                        <input disabled={!data.name} onChange={handleUploadCategoryImage} type='file' id='uploadCategoryImage' className='hidden'/>
+                    <label htmlFor='uploadCategoryImage' className={`inline-flex min-h-11 items-center rounded-lg border px-4 py-2 font-medium transition ${
+                        !data.name || loading ? 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-400' : 'cursor-pointer border-blue-200 text-blue-800 hover:bg-blue-50'
+                    }`}>
+                        {loading ? "Loading..." : "Upload Image"}
+                        <input disabled={!data.name || loading} onChange={handleUploadCategoryImage} type='file' id='uploadCategoryImage' accept='image/*' className='sr-only'/>
                     </label>
                     
                 </div>
             </div>
 
             <button
+                type='submit'
+                disabled={!data.name || !data.image || loading}
                 className={`
-                ${data.name && data.image ? "bg-primary-200 hover:bg-primary-100" : "bg-gray-300 "}
-                py-2    
-                font-semibold 
+                min-h-11 w-full rounded-lg py-2 font-semibold transition
+                ${data.name && data.image && !loading ? "bg-primary-200 hover:bg-primary-100" : "cursor-not-allowed bg-gray-300 text-slate-500"}
                 `}
             >Update Category</button>
         </form>

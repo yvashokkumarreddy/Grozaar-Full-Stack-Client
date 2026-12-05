@@ -11,7 +11,7 @@ import imageEmpty from '../assets/empty_cart.webp'
 import toast from 'react-hot-toast'
 
 const DisplayCartItem = ({ close }) => {
-    const { notDiscountTotalPrice, totalPrice, totalQty } = useGlobalContext()
+    const { notDiscountTotalPrice, totalPrice, totalQty, fetchCartItem, loadingCart, errorLoadingCart } = useGlobalContext()
     const cartItems = useSelector(state => state.cartItem.cart)
     const user = useSelector(state => state.user)
     const navigate = useNavigate()
@@ -39,7 +39,28 @@ const DisplayCartItem = ({ close }) => {
                 </div>
 
                 <div className='min-h-[75vh] lg:min-h-[80vh] h-full max-h-[calc(100vh-150px)] bg-blue-50 p-2 flex flex-col gap-4 overflow-auto'>
-                    {cartItems?.length ? (
+                    {loadingCart ? (
+                        <div role='status' aria-label='Loading cart' className='space-y-4'>
+                            {[0, 1, 2].map((item) => (
+                                <div key={`cart-skeleton-${item}`} aria-hidden='true' className='flex animate-pulse gap-3 rounded-lg bg-white p-4'>
+                                    <div className='h-16 w-16 shrink-0 rounded bg-slate-200' />
+                                    <div className='flex-1 space-y-2 py-1'>
+                                        <div className='h-4 w-4/5 rounded bg-slate-200' />
+                                        <div className='h-3 w-1/2 rounded bg-slate-200' />
+                                        <div className='h-4 w-1/4 rounded bg-slate-200' />
+                                    </div>
+                                </div>
+                            ))}
+                            <div aria-hidden='true' className='h-32 animate-pulse rounded-lg bg-white' />
+                        </div>
+                    ) : errorLoadingCart ? (
+                        <div role='alert' className='rounded-lg bg-white px-4 py-8 text-center text-sm text-red-700'>
+                            <p>Could not load your cart.</p>
+                            <button type='button' onClick={fetchCartItem} className='mt-3 font-semibold underline underline-offset-2'>
+                                Retry
+                            </button>
+                        </div>
+                    ) : cartItems?.length ? (
                         <>
                             <div className='flex items-center justify-between px-4 py-2 bg-blue-100 text-blue-500 rounded-full'>
                                 <p>Your total savings</p>

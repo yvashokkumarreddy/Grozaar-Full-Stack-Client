@@ -1,9 +1,10 @@
 // src/utils/axios.jsx
 import axios from "axios";
+import { baseURL } from "../common/SummaryApi";
 
 
 const Axios = axios.create({
-  baseURL:  "https://blinkgo-full-stack-server.onrender.com",
+  baseURL,
 });
 
 Axios.interceptors.request.use((config) => {

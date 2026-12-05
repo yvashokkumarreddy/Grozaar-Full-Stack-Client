@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import UploadSubCategoryModel from '../components/UploadSubCategoryModel'
 import AxiosToastError from '../utils/AxiosToastError'
 import Axios from '../utils/Axios'
@@ -11,11 +11,14 @@ import { HiPencil } from "react-icons/hi";
 import EditSubCategory from '../components/EditSubCategory'
 import CofirmBox from '../components/CofirmBox'
 import toast from 'react-hot-toast'
+import PageSkeleton from '../components/PageSkeleton'
+import NoData from '../components/NoData'
 
 const SubCategoryPage = () => {
   const [openAddSubCategory, setOpenAddSubCategory] = useState(false)
   const [data, setData] = useState([])
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState("")
   const columnHelper = createColumnHelper()
   const [ImageURL, setImageURL] = useState("")
   const [openEdit, setOpenEdit] = useState(false)
@@ -30,6 +33,7 @@ const SubCategoryPage = () => {
   const fetchSubCategory = async () => {
     try {
       setLoading(true)
+      setError("")
       const response = await Axios({
         ...SummaryApi.getSubCategory
       })
@@ -39,6 +43,7 @@ const SubCategoryPage = () => {
         setData(responseData.data)
       }
     } catch (error) {
+      setError("Failed to load subcategories. Please try again.")
       AxiosToastError(error)
     } finally {
       setLoading(false)
@@ -57,15 +62,17 @@ const SubCategoryPage = () => {
       header: "Image",
       cell: ({ row }) => {
         return (
-          <div className='flex justify-center items-center'>
-            <img
-              src={row.original.image}
-              alt={row.original.name}
-              className='w-8 h-8 cursor-pointer'
+          <div className='flex justify-center'>
+            <button
+              type='button'
+              aria-label={`View image for ${row.original.name}`}
               onClick={() => {
                 setImageURL(row.original.image)
               }}
-            />
+              className='rounded-md p-1 transition hover:bg-blue-50'
+            >
+              <img src={row.original.image} alt='' className='h-9 w-9 object-contain' />
+            </button>
           </div>
         )
       }
@@ -81,16 +88,16 @@ const SubCategoryPage = () => {
       cell: ({ row }) => {
         return (
           <div className='flex items-center justify-center gap-3'>
-            <button onClick={() => {
+            <button type='button' aria-label={`Edit ${row.original.name}`} onClick={() => {
               setOpenEdit(true)
               setEditData(row.original)
-            }} className='p-2 bg-green-100 rounded-full hover:text-green-600'>
+            }} className='min-h-10 min-w-10 rounded-full bg-green-50 p-2 text-green-700 transition hover:bg-green-100'>
               <HiPencil size={20} />
             </button>
-            <button onClick={() => {
+            <button type='button' aria-label={`Delete ${row.original.name}`} onClick={() => {
               setOpenDeleteConfirmBox(true)
               setDeleteSubCategory(row.original)
-            }} className='p-2 bg-red-100 rounded-full text-red-500 hover:text-red-600'>
+            }} className='min-h-10 min-w-10 rounded-full bg-red-50 p-2 text-red-700 transition hover:bg-red-100'>
               <MdDelete size={20} />
             </button>
           </div>
@@ -98,6 +105,10 @@ const SubCategoryPage = () => {
       }
     })
   ]
+
+  if (loading && data.length === 0) {
+    return <PageSkeleton variant='table' label='Loading subcategories' />
+  }
 
   const handleDeleteSubCategory = async () => {
     try {
@@ -120,23 +131,34 @@ const SubCategoryPage = () => {
   }
 
   return (
-    <section>
-      <div className='p-2 bg-white rounded-md shadow-md flex items-center justify-between'>
-        <h2 className='font-semibold'>Sub Category</h2>
+    <section className='space-y-5'>
+      <header className='flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4'>
+        <div>
+          <p className='text-xs font-semibold uppercase tracking-wide text-blue-700'>Catalog</p>
+          <h1 className='mt-1 text-2xl font-semibold text-slate-900'>Subcategories</h1>
+        </div>
         <button
+          type='button'
           onClick={() => setOpenAddSubCategory(true)}
-          className='text-sm border border-blue-600 hover:bg-blue-500 px-3 py-1 rounded'
+          className='min-h-11 rounded-lg bg-primary-200 px-4 py-2 text-sm font-semibold text-slate-900 transition hover:bg-primary-100'
         >
-          Add Sub Category
+          Add Subcategory
         </button>
-      </div>
+      </header>
 
-      <div className='overflow-auto w-full max-w-[95vw]'>
+      {error && (
+        <div role='alert' className='flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800'>
+          <span>{error}</span>
+          <button type='button' onClick={fetchSubCategory} className='font-semibold underline underline-offset-2'>Retry</button>
+        </div>
+      )}
+      {loading && <p role='status' className='sr-only'>Updating subcategories</p>}
+      {!loading && data.length === 0 && !error ? <NoData /> : (
         <DisplayTable
           data={data}
           column={column}
         />
-      </div>
+      )}
 
       {openAddSubCategory && (
         <UploadSubCategoryModel

@@ -2,8 +2,9 @@ import { createSlice } from "@reduxjs/toolkit";
 
 const initialValue = {
     allCategory : [],
-    loadingCategory : false,
+    loadingCategory : true,
     allSubCategory : [],
+    loadingSubCategory : true,
     product : []
 }
 
@@ -17,6 +18,9 @@ const productSlice = createSlice({
         setLoadingCategory : (state,action)=>{
             state.loadingCategory = action.payload
         },
+        setLoadingSubCategory : (state,action)=>{
+            state.loadingSubCategory = action.payload
+        },
         setAllSubCategory : (state,action)=>{
             state.allSubCategory = [...action.payload]
         },
@@ -24,6 +28,6 @@ const productSlice = createSlice({
     }
 })
 
-export const  { setAllCategory,setAllSubCategory,setLoadingCategory } = productSlice.actions
+export const  { setAllCategory,setAllSubCategory,setLoadingCategory,setLoadingSubCategory } = productSlice.actions
 
 export default productSlice.reducer

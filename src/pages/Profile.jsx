@@ -8,6 +8,8 @@ import AxiosToastError from '../utils/AxiosToastError';
 import toast from 'react-hot-toast';
 import { setUserDetails } from '../store/userSlice';
 import fetchUserDetails from '../utils/fetchUserDetails';
+import { useGlobalContext } from '../provider/GlobalProvider'
+import PageSkeleton from '../components/PageSkeleton'
 
 
 const Profile = () => {
@@ -20,6 +22,7 @@ const Profile = () => {
     })
     const [loading,setLoading] = useState(false)
     const dispatch = useDispatch()
+    const { loadingUser } = useGlobalContext()
 
     useEffect(()=>{
         setUserData({
@@ -66,23 +69,38 @@ const Profile = () => {
 
     }
   return (
-    <div className='p-4'>
+    <section className='mx-auto w-full max-w-3xl space-y-6'>
+        <header className='border-b border-slate-100 pb-4'>
+            <p className='text-xs font-semibold uppercase tracking-wide text-blue-700'>Account settings</p>
+            <h1 className='mt-1 text-2xl font-semibold text-slate-900'>Profile</h1>
+            <p className='mt-1 text-sm text-slate-600'>Manage your account details and profile image.</p>
+        </header>
 
+        {loadingUser ? (
+            <PageSkeleton variant='form' label='Loading profile' />
+        ) : (
+        <>
         {/**profile upload and display image */}
-        <div className='w-20 h-20 bg-red-500 flex items-center justify-center rounded-full overflow-hidden drop-shadow-sm'>
+        <div className='flex flex-wrap items-center gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4'>
+        <div className='flex h-20 w-20 items-center justify-center overflow-hidden rounded-full bg-blue-50 text-blue-700 shadow-sm'>
             {
                 user.avatar ? (
                     <img 
                       alt={user.name}
                       src={user.avatar}
-                      className='w-full h-full'
+                      className='h-full w-full object-cover'
                     />
                 ) : (
                     <FaRegUserCircle size={65}/>
                 )
             }
         </div>
-        <button onClick={()=>setProfileAvatarEdit(true)} className='text-sm min-w-20 border border-primary-100 hover:border-primary-200 hover:bg-primary-200 px-3 py-1 rounded-full mt-3'>Edit</button>
+        <div>
+            <p className='font-semibold text-slate-900'>Profile photo</p>
+            <p className='mt-1 text-sm text-slate-600'>Choose an image to personalize your account.</p>
+            <button type='button' onClick={()=>setProfileAvatarEdit(true)} className='mt-3 min-h-10 rounded-lg border border-blue-200 bg-white px-4 py-2 text-sm font-semibold text-blue-800 transition hover:bg-blue-50'>Edit photo</button>
+        </div>
+        </div>
         
         {
             openProfileAvatarEdit && (
@@ -91,39 +109,40 @@ const Profile = () => {
         }
 
         {/**name, mobile , email, change password */}
-        <form className='my-4 grid gap-4' onSubmit={handleSubmit}>
-            <div className='grid'>
-                <label>Name</label>
+        <form className='grid gap-5 rounded-xl border border-slate-200 bg-white p-4 sm:p-6' onSubmit={handleSubmit}>
+            <div className='grid gap-1.5'>
+                <label htmlFor='profile-name' className='text-sm font-medium text-slate-700'>Name</label>
                 <input
+                    id='profile-name'
                     type='text'
                     placeholder='Enter your name' 
-                    className='p-2 bg-blue-50 outline-none border focus-within:border-primary-200 rounded'
+                    className='min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 outline-none transition focus:border-blue-500'
                     value={userData.name}
                     name='name'
                     onChange={handleOnChange}
                     required
                 />
             </div>
-            <div className='grid'>
-                <label htmlFor='email'>Email</label>
+            <div className='grid gap-1.5'>
+                <label htmlFor='email' className='text-sm font-medium text-slate-700'>Email</label>
                 <input
                     type='email'
                     id='email'
                     placeholder='Enter your email' 
-                    className='p-2 bg-blue-50 outline-none border focus-within:border-primary-200 rounded'
+                    className='min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 outline-none transition focus:border-blue-500'
                     value={userData.email}
                     name='email'
                     onChange={handleOnChange}
                     required
                 />
             </div>
-            <div className='grid'>
-                <label htmlFor='mobile'>Mobile</label>
+            <div className='grid gap-1.5'>
+                <label htmlFor='mobile' className='text-sm font-medium text-slate-700'>Mobile</label>
                 <input
                     type='text'
                     id='mobile'
                     placeholder='Enter your mobile' 
-                    className='p-2 bg-blue-50 outline-none border focus-within:border-primary-200 rounded'
+                    className='min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 outline-none transition focus:border-blue-500'
                     value={userData.mobile}
                     name='mobile'
                     onChange={handleOnChange}
@@ -131,13 +150,15 @@ const Profile = () => {
                 />
             </div>
 
-            <button className='border px-4 py-2 font-semibold hover:bg-primary-100 border-primary-100 text-primary-200 hover:text-neutral-800 rounded'>
+            <button type='submit' disabled={loading} className='min-h-11 w-full rounded-lg bg-primary-200 px-4 py-2 font-semibold text-slate-900 transition hover:bg-primary-100 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto sm:justify-self-start'>
                 {
                     loading ? "Loading..." : "Submit"
                 }
             </button>
         </form>
-    </div>
+        </>
+        )}
+    </section>
   )
 }
 

@@ -180,6 +180,14 @@ const SummaryApi = {
     dataImports : {
         url : '/product/download-template',
         method: 'post'
+    },
+    productImport : {
+        url : '/product/import',
+        method: 'post'
+    },
+    productImportValidate : {
+        url : '/product/import/validate',
+        method: 'post'
     }
 }
 

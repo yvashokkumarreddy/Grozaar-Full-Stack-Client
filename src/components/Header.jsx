@@ -18,8 +18,9 @@ import Axios from '../utils/Axios';
 import { logout } from '../store/userSlice';
 import axios from 'axios';
 import AxiosToastError from '../utils/AxiosToastError';
+import { FiMoon, FiSun } from 'react-icons/fi'
 
-const Header = () => {
+const Header = ({ theme, onToggleTheme }) => {
   const [isMobile] = useMobile()
   const location = useLocation()
   const isSearchPage = location.pathname === "/search"
@@ -53,7 +54,9 @@ const Header = () => {
               close()
             }
             dispatch(logout())
+            const themePreference = localStorage.getItem('grozaar-theme')
             localStorage.clear()
+            if(themePreference) localStorage.setItem('grozaar-theme', themePreference)
             localStorage.removeItem("token");
             localStorage.removeItem("refreshToken");
              axios.defaults.headers.common['Authorization'] = '';
@@ -111,62 +114,76 @@ const Header = () => {
   }, [cartItem])
 
   return (
-    <header className='h-16 lg:h-17 lg:shadow-md bg-blue-400 sticky top-0 z-40 flex flex-col p-2 justify-center gap-1 '>
+    <header className='sticky top-0 z-40 w-full bg-blue-500 shadow-md'>
       {
         !(isSearchPage && isMobile) && (
-          <div className='container mx-auto flex items-center px-2 justify-between'>
+          <div className='mx-auto flex w-full items-center justify-between gap-4 px-3 py-1 sm:px-5 lg:gap-6 lg:px-8'>
             {/* Logo */}
-            <div className='h-full'>
-              <Link to={"/"} className='h-full flex justify-center items-center'>
+            <div className='shrink-0'>
+              <Link to={"/"} className='relative block h-[68px] w-32 overflow-hidden rounded-lg bg-transparent lg:h-[76px] lg:w-36'>
                 <img
                   src={logo}
-                  width={130}
-                  height={50}
-                  alt='logo'
-                  className='hidden lg:block p-2 pt-3'
-                />
-                <img
-                  src={logo}
-                  width={110}
-                  height={50}
-                  alt='logo'
-                  className='lg:hidden'
+                  width={128}
+                  height={128}
+                  alt='GroZaar'
+                  className='absolute left-0 top-[-28px] h-32 w-32 max-w-none object-contain lg:top-[-31px] lg:h-36 lg:w-36'
                 />
               </Link>
             </div>
 
             {/* Search */}
-            <div className='hidden lg:block'>
-              <Search />
+            <div className='hidden min-w-0 flex-1 justify-center lg:flex'>
+              <div className='w-full max-w-2xl'>
+                <Search />
+              </div>
             </div>
 
             {/* Login / Cart */}
-            <div>
+            <div className='flex shrink-0 items-center'>
+              <button
+                type='button'
+                aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                aria-pressed={theme === 'dark'}
+                title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+                onClick={onToggleTheme}
+                className='mr-1 inline-flex h-10 w-10 items-center justify-center rounded-full text-white transition hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+              >
+                {theme === 'dark' ? <FiSun aria-hidden='true' size={20} /> : <FiMoon aria-hidden='true' size={20} />}
+              </button>
+
               {/* Mobile user icon */}
-              <button className='text-neutral-600 lg:hidden' onClick={handleMobileUser}>
+              <button
+                type='button'
+                aria-label={user?._id ? 'Your account' : 'Login'}
+                className='rounded-full p-2 text-white transition hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white lg:hidden'
+                onClick={handleMobileUser}
+              >
                 <FaRegCircleUser size={26} />
               </button>
 
               {/* Desktop */}
-              <div className='hidden lg:flex items-center gap-10'>
+              <div className='hidden items-center gap-3 lg:flex'>
                 {
                   user?.user_id ? (
                     <div className='relative' ref={userMenuRef}>
-                      <div
+                      <button
+                        type='button'
+                        aria-expanded={openUserMenu}
                         onClick={() => setOpenUserMenu(prev => !prev)}
-                        className='flex select-none items-center gap-1 cursor-pointer'
+                        className='flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-white transition hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
                       >
-                        <p>Account</p>
+                        <FaRegCircleUser size={20} />
+                        <span>Account</span>
                         {
                           openUserMenu
-                            ? <GoTriangleUp size={25} />
-                            : <GoTriangleDown size={25} />
+                            ? <GoTriangleUp size={20} />
+                            : <GoTriangleDown size={20} />
                         }
-                      </div>
+                      </button>
                       {
                         openUserMenu && (
-                          <div className='absolute right-0 top-12'>
-                            <div className='bg-blue-100 rounded p-4 min-w-52 lg:shadow-lg'>
+                          <div className='absolute right-0 top-full z-50 pt-2'>
+                            <div className='min-w-64 rounded-xl border border-blue-100 bg-white p-2 text-slate-800 shadow-xl'>
                               <UserMenu close={handleCloseUserMenu} />
                             </div>
                           </div>
@@ -174,44 +191,45 @@ const Header = () => {
                       }
                     </div>
                   ) : (
-                    <button onClick={redirectToLoginPage} className='text-lg px-2'>Login</button>
+                    <button
+                      type='button'
+                      onClick={redirectToLoginPage}
+                      className='rounded-lg border border-white/40 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
+                    >
+                      Login
+                    </button>
                   )
                 }
 
                 {/* Cart */}
                {!isAdmin(user.role) ? (
                 <button
+                  type='button'
+                  aria-label='Open cart'
                   onClick={() => setOpenCartSection(true)}
-                  className='flex items-center gap-2 bg-green-800 hover:bg-green-700 px-3 py-2 rounded text-white'
+                  className='flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-blue-800 shadow-sm transition hover:bg-blue-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
                 >
-                  <div className='animate-bounce'>
-                    <BsCart4 size={26} />
-                  </div>
-                  <div className='font-semibold text-sm'>
+                  <BsCart4 size={22} />
+                  <span className='text-left text-xs font-semibold'>
                     {
                       cartItem[0] ? (
-                        <div>
-                          <p>{totalQty} Items</p>
-                          <p>{DisplayPriceInRupees(totalPrice)}</p>
-                        </div>
+                        <span className='block leading-4'>
+                          <span className='block'>{totalQty} {totalQty === 1 ? 'Item' : 'Items'}</span>
+                          <span className='block'>{DisplayPriceInRupees(totalPrice)}</span>
+                        </span>
                       ) : (
-                        <p>My Cart</p>
+                        <span className='block text-sm'>My Cart</span>
                       )
                     }
-                  </div>
+                  </span>
                 </button>
                ):(<button
+                  type='button'
                   onClick={handleLogout}
-                  className='flex items-center gap-2 bg-green-800 hover:bg-green-700 px-3 py-2 rounded text-white'
+                  className='flex items-center gap-2 rounded-lg border border-white/40 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white'
                 >
-                  <div className='font-semibold text-sm'>
-                    {
-                     <p>LogOut</p> 
-                    }
-                  </div>
-                  <div className='animate-bounce'>
-                    <RiLogoutCircleRFill  size={26} />
-                  </div>
+                  <RiLogoutCircleRFill size={20} />
+                  <span>Log out</span>
                 </button>)
                }
               </div>
@@ -220,7 +238,7 @@ const Header = () => {
         )
       }
 
-      <div className='container mx-auto px-2 lg:hidden'>
+      <div className='w-full px-3 pb-2 sm:px-5 lg:hidden'>
         <Search />
       </div>
 

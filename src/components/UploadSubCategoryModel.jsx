@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { IoClose } from "react-icons/io5";
 import uploadImage from '../utils/UploadImage';
 import { useSelector } from 'react-redux';
@@ -14,6 +14,7 @@ const UploadSubCategoryModel = ({ close, fetchData }) => {
         categoryId: "",
         category: []   // ✅ array with only _id
     });
+    const [loading, setLoading] = useState(false);
 
     const allCategory = useSelector(state => state.product.allCategory);
 
@@ -26,18 +27,26 @@ const UploadSubCategoryModel = ({ close, fetchData }) => {
         const file = e.target.files[0];
         if (!file) return;
 
-        const response = await uploadImage(file);
-        const { data: ImageResponse } = response;
+        try {
+            setLoading(true);
+            const response = await uploadImage(file);
+            const { data: ImageResponse } = response;
 
-        setSubCategoryData(prev => ({
-            ...prev,
-            image: ImageResponse.data.url
-        }));
+            setSubCategoryData(prev => ({
+                ...prev,
+                image: ImageResponse.data.url
+            }));
+        } catch (error) {
+            AxiosToastError(error);
+        } finally {
+            setLoading(false);
+        }
     };
 
     const handleSubmitSubCategory = async (e) => {
         e.preventDefault();
         try {
+            setLoading(true);
             const response = await Axios({
                 ...SummaryApi.createSubCategory,
                 data: subCategoryData
@@ -52,35 +61,38 @@ const UploadSubCategoryModel = ({ close, fetchData }) => {
             }
         } catch (error) {
             AxiosToastError(error);
+        } finally {
+            setLoading(false);
         }
     };
 
     return (
-        <section className='fixed top-0 right-0 bottom-0 left-0 bg-neutral-800 bg-opacity-70 z-50 flex items-center justify-center p-4'>
-            <div className='w-full max-w-5xl bg-white p-4 rounded'>
+        <section className='fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-neutral-900/60 p-3 sm:p-6'>
+            <div role='dialog' aria-modal='true' aria-labelledby='add-subcategory-title' className='my-auto max-h-[calc(100dvh-1.5rem)] w-full max-w-3xl overflow-y-auto rounded-xl bg-white p-4 shadow-xl sm:p-6'>
                 <div className='flex items-center justify-between gap-3'>
-                    <h1 className='font-semibold'>Add Sub Category</h1>
-                    <button onClick={close}>
+                    <h1 id='add-subcategory-title' className='font-semibold text-slate-900'>Add Sub Category</h1>
+                    <button type='button' aria-label='Close add subcategory dialog' onClick={close} className='rounded-lg p-2 text-slate-600 transition hover:bg-slate-100'>
                         <IoClose size={25} />
                     </button>
                 </div>
 
                 <form className='my-3 grid gap-3' onSubmit={handleSubmitSubCategory}>
                     <div className='grid gap-1'>
-                        <label htmlFor='name'>Name</label>
+                        <label htmlFor='name' className='font-medium text-slate-700'>Name</label>
                         <input
                             id='name'
+                            required
                             name='name'
                             value={subCategoryData.name}
                             onChange={handleChange}
-                            className='p-3 bg-blue-50 border outline-none focus-within:border-primary-200 rounded'
+                            className='min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 outline-none focus:border-blue-500'
                         />
                     </div>
 
                     <div className='grid gap-1'>
-                        <p>Image</p>
+                        <p className='font-medium text-slate-700'>Image</p>
                         <div className='flex flex-col lg:flex-row items-center gap-3'>
-                            <div className='border h-36 w-full lg:w-36 bg-blue-50 flex items-center justify-center'>
+                            <div className='flex h-36 w-full items-center justify-center rounded-lg border bg-slate-50 lg:w-36'>
                                 {
                                     !subCategoryData.image ? (
                                         <p className='text-sm text-neutral-400'>No Image</p>
@@ -93,14 +105,13 @@ const UploadSubCategoryModel = ({ close, fetchData }) => {
                                     )
                                 }
                             </div>
-                            <label htmlFor='uploadSubCategoryImage'>
-                                <div className='px-4 py-1 border border-primary-100 text-primary-200 rounded hover:bg-primary-200 hover:text-neutral-900 cursor-pointer'>
+                            <label htmlFor='uploadSubCategoryImage' className='inline-flex min-h-11 cursor-pointer items-center rounded-lg border border-blue-200 px-4 py-2 text-sm font-medium text-blue-800 transition hover:bg-blue-50'>
                                     Upload Image
-                                </div>
                                 <input
                                     type='file'
                                     id='uploadSubCategoryImage'
-                                    className='hidden'
+                                    accept='image/*'
+                                    className='sr-only'
                                     onChange={handleUploadSubCategoryImage}
                                 />
                             </label>
@@ -108,9 +119,11 @@ const UploadSubCategoryModel = ({ close, fetchData }) => {
                     </div>
 
                     <div className='grid gap-1'>
-                        <label>Select Category</label>
+                        <label htmlFor='add-subcategory-category' className='font-medium text-slate-700'>Select Category</label>
                         <select
-                            className='w-full p-2 bg-transparent outline-none border'
+                            id='add-subcategory-category'
+                            required
+                            className='min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 outline-none focus:border-blue-500'
                             value={subCategoryData.categoryId}
                             onChange={(e) => {
                                 const value = e.target.value;
@@ -133,13 +146,15 @@ const UploadSubCategoryModel = ({ close, fetchData }) => {
                     </div>
 
                     <button
+                        type='submit'
+                        disabled={!subCategoryData?.name || !subCategoryData?.image || !subCategoryData?.categoryId || loading}
                         className={`px-4 py-2 border 
-                            ${subCategoryData?.name && subCategoryData?.image && subCategoryData?.categoryId
-                                ? "bg-primary-200 hover:bg-primary-100"
-                                : "bg-gray-200"} 
-                            font-semibold`}
+                            min-h-11 w-full rounded-lg font-semibold transition
+                            ${subCategoryData?.name && subCategoryData?.image && subCategoryData?.categoryId && !loading
+                                ? "border-primary-200 bg-primary-200 hover:bg-primary-100"
+                                : "cursor-not-allowed border-gray-200 bg-gray-200 text-slate-500"}`}
                     >
-                        Submit
+                        {loading ? 'Saving...' : 'Submit'}
                     </button>
                 </form>
             </div>

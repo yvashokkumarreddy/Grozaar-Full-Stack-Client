@@ -134,31 +134,33 @@ const ShippingFormModal = ({
   if (!isOpen) return null;
   // console.log("product details", product_details)
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-40 flex justify-end z-50">
-      <div className="bg-white w-1/2 h-full shadow-lg p-6 overflow-y-auto relative">
+    <div className="fixed inset-0 z-50 flex justify-end bg-black/50 p-0 sm:p-3">
+      <div role='dialog' aria-modal='true' aria-labelledby='shipping-label-title' className="relative h-full max-h-[100dvh] w-full max-w-5xl overflow-y-auto bg-white p-4 shadow-xl sm:rounded-xl sm:p-6">
         <button
+          type='button'
+          aria-label='Close shipping label dialog'
           onClick={onClose}
-          className="absolute top-4 right-4 text-gray-500 hover:text-gray-800"
+          className="absolute right-3 top-3 rounded-lg p-2 text-gray-500 hover:bg-slate-100 hover:text-gray-800 sm:right-5 sm:top-5"
         >
           ✖
         </button>
 
-        <h2 className="text-xl font-bold mb-6">Create Shipping Label</h2>
+        <h2 id='shipping-label-title' className="mb-6 pr-12 text-xl font-bold text-slate-900">Create Shipping Label</h2>
 
-        <div className="grid grid-cols-2 gap-6">
+        <div className="grid min-w-0 grid-cols-1 gap-5 lg:grid-cols-2 lg:gap-6">
           {/* LEFT SIDE – Order Details */}
-          <div className="border-r pr-4">
+          <div className="min-w-0 border-b border-slate-100 pb-4 lg:border-b-0 lg:border-r lg:pr-4">
             <h3 className="font-semibold mb-3">Order Details</h3>
             <p className="text-sm mb-2">Order ID: {orderId}</p>
             <p className="text-sm mb-2 font-semibold">Products:</p>
             <div className="space-y-2 mb-4">
               {product_details.map((item, idx) => (
-                <div key={idx} className="text-sm border rounded p-2 flex justify-between">
+                <div key={idx} className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-slate-200 p-2 text-sm">
                 <div>
                   <p>{item.product?.name}</p>
                   <p>Price: ₹{item.product?.price}</p>
                 </div>
-                  <img src={item.product?.image[0]} className="w-10" />
+                  <img src={item.product?.image[0]} alt={item.product?.name || ''} className="h-10 w-10 shrink-0 rounded object-contain" />
                 </div>
               ))}
             </div>
@@ -210,8 +212,9 @@ const ShippingFormModal = ({
 
             {/* Carrier */}
             <div className="mb-3">
-              <label className="block text-sm font-medium">Carrier</label>
+              <label htmlFor='shipping-carrier' className="block text-sm font-medium">Carrier</label>
               <select
+                id='shipping-carrier'
                 name="carrier"
                 value={form.carrier}
                 onChange={handleChange}
@@ -225,8 +228,9 @@ const ShippingFormModal = ({
 
             {/* Service Type */}
             <div className="mb-3">
-              <label className="block text-sm font-medium">Service Type</label>
+              <label htmlFor='shipping-service-type' className="block text-sm font-medium">Service Type</label>
               <select
+                id='shipping-service-type'
                 name="serviceType"
                 value={form.serviceType}
                 onChange={handleChange}
@@ -240,8 +244,9 @@ const ShippingFormModal = ({
 
             {/* Package */}
             <div className="mb-3">
-              <label className="block text-sm font-medium">Package Name</label>
+              <label htmlFor='shipping-package-name' className="block text-sm font-medium">Package Name</label>
               <input
+                id='shipping-package-name'
                 type="text"
                 name="packageName"
                 value={form.packageName}
@@ -251,8 +256,9 @@ const ShippingFormModal = ({
             </div>
 
             <div className="mb-3">
-              <label className="block text-sm font-medium">Package Type</label>
+              <label htmlFor='shipping-package-type' className="block text-sm font-medium">Package Type</label>
               <select
+                id='shipping-package-type'
                 name="packageType"
                 value={form.packageType}
                 onChange={handleChange}
@@ -265,8 +271,9 @@ const ShippingFormModal = ({
 
             {/* Weight */}
             <div className="mb-3">
-              <label className="block text-sm font-medium">Weight (kg)</label>
+              <label htmlFor='shipping-weight' className="block text-sm font-medium">Weight (kg)</label>
               <input
+                id='shipping-weight'
                 type="number"
                 name="weight"
                 value={form.weight}
@@ -280,6 +287,7 @@ const ShippingFormModal = ({
               <label className="block text-sm font-medium">Dimensions (cm)</label>
               <div className="flex gap-2">
                 <input
+                  aria-label='Length in centimeters'
                   type="number"
                   name="length"
                   value={form.dimensions.length}
@@ -287,6 +295,7 @@ const ShippingFormModal = ({
                   className="w-1/3 border rounded px-2 py-1"
                 />
                 <input
+                  aria-label='Width in centimeters'
                   type="number"
                   name="width"
                   value={form.dimensions.width}
@@ -294,6 +303,7 @@ const ShippingFormModal = ({
                   className="w-1/3 border rounded px-2 py-1"
                 />
                 <input
+                  aria-label='Height in centimeters'
                   type="number"
                   name="height"
                   value={form.dimensions.height}
@@ -331,9 +341,10 @@ const ShippingFormModal = ({
                 {calculateTotal()}
               </p>
               <button
+                type='button'
                 onClick={handleBuyLabel}
                 disabled={loading}
-                className="mt-2 px-4 py-2 bg-orange-500 text-white rounded hover:bg-orange-600"
+                className="mt-2 min-h-11 rounded-lg bg-orange-600 px-4 py-2 font-semibold text-white transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading ? "Processing..." : "Buy Shipping Label"}
               </button>

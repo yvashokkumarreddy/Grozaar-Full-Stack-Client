@@ -1,12 +1,14 @@
 import { Outlet, useLocation } from 'react-router-dom'
+import { Suspense } from 'react'
 import './App.css'
 import Header from './components/Header'
 import Footer from './components/Footer'
+import PageSkeleton from './components/PageSkeleton'
 import { Toaster } from 'react-hot-toast';
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import fetchUserDetails from './utils/fetchUserDetails';
 import { setUserDetails } from './store/userSlice';
-import { setAllCategory,setAllSubCategory,setLoadingCategory } from './store/productSlice';
+import { setAllCategory,setAllSubCategory,setLoadingCategory,setLoadingSubCategory } from './store/productSlice';
 import { useDispatch } from 'react-redux';
 import Axios from './utils/Axios';
 import SummaryApi from './common/SummaryApi';
@@ -15,14 +17,53 @@ import GlobalProvider from './provider/GlobalProvider';
 import { FaCartShopping } from "react-icons/fa6";
 import CartMobileLink from './components/CartMobile';
 
+const getRouteSkeletonVariant = (pathname) => {
+  if (pathname.startsWith('/dashboard')) {
+    if (pathname === '/dashboard/orders' || pathname === '/dashboard/myorders' || pathname === '/dashboard/subcategory') {
+      return 'dashboard-table'
+    }
+    if (pathname === '/dashboard/category' || pathname === '/dashboard/product') return 'dashboard-catalog'
+    if (pathname === '/dashboard/address') return 'dashboard-address'
+    if (pathname === '/dashboard/upload-product' || pathname === '/dashboard/dataImport') return 'dashboard-form'
+    return 'dashboard-account'
+  }
+  if (pathname.startsWith('/product/') || pathname === '/order-details' || pathname === '/user-order-details') {
+    return 'details'
+  }
+  if (/^\/[^/]+\/[^/]+$/.test(pathname)) return 'product-list'
+  if (pathname === '/') return 'home'
+  if (pathname === '/search') return 'products'
+  if (pathname === '/cart') return 'table'
+  if (/^\/(login|register|forgot-password|verification-otp|reset-password|checkout)$/.test(pathname)) {
+    return 'form'
+  }
+  return 'page'
+}
+
 function App() {
   const dispatch = useDispatch()
   const location = useLocation()
+  const [loadingUser, setLoadingUser] = useState(true)
+  const [theme, setTheme] = useState(() => {
+    const savedTheme = localStorage.getItem('grozaar-theme')
+    if (savedTheme === 'light' || savedTheme === 'dark') return savedTheme
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  })
+
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle('dark', theme === 'dark')
+    document.documentElement.style.colorScheme = theme
+    localStorage.setItem('grozaar-theme', theme)
+  }, [theme])
   
 
-  const fetchUser = async()=>{
+  const fetchUser = async () => {
+    try {
       const userData = await fetchUserDetails()
-      dispatch(setUserDetails(userData.data))
+      dispatch(setUserDetails(userData?.data))
+    } finally {
+      setLoadingUser(false)
+    }
   }
 
   const fetchCategory = async()=>{
@@ -44,6 +85,7 @@ function App() {
   }
 
   const fetchSubCategory = async()=>{
+    dispatch(setLoadingSubCategory(true))
     try {
         const response = await Axios({
             ...SummaryApi.getSubCategory
@@ -56,7 +98,7 @@ function App() {
     } catch (error) {
         console.log(error)
     }finally{
-      console.log("OK final")
+      dispatch(setLoadingSubCategory(false))
     }
   }
 
@@ -70,10 +112,15 @@ function App() {
   },[])
 
   return (
-    <GlobalProvider> 
-      <Header/>
-      <main className='min-h-[78vh] bg-blue-200'>
-          <Outlet/>
+    <GlobalProvider loadingUser={loadingUser}>
+      <Header
+        theme={theme}
+        onToggleTheme={() => setTheme((currentTheme) => currentTheme === 'dark' ? 'light' : 'dark')}
+      />
+      <main className='min-h-[78vh] bg-slate-50 dark:bg-slate-950'>
+        <Suspense fallback={<PageSkeleton variant={getRouteSkeletonVariant(location.pathname)} />}>
+          <Outlet />
+        </Suspense>
       </main>
       <Footer/>
       <Toaster/>

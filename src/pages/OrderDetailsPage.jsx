@@ -9,6 +9,7 @@ import ShippingFormModal from "../popUps/shippinglable";
 import profile from "../assets/profile.png";
 import ShippingLabelModal from "../popUps/ShippingLabelModal";
 import { CgProfile } from "react-icons/cg";
+import PageSkeleton from "../components/PageSkeleton";
 
 const OrderDetails = () => {
   const navigate = useNavigate();
@@ -92,21 +93,13 @@ const OrderDetails = () => {
   };
 
   // if (loading) return <p className="p-6">Loading order details...</p>;
- if (loading) return (
-  <div className="fixed inset-0 flex justify-center items-center bg-white/50 backdrop-blur-sm z-50">
-    <div className="flex space-x-2">
-      <div className="w-4 h-4 bg-blue-500 rounded-full animate-bounce" style={{ animationDelay: "0s" }}></div>
-      <div className="w-4 h-4 bg-blue-500 rounded-full animate-bounce" style={{ animationDelay: "0.2s" }}></div>
-      <div className="w-4 h-4 bg-blue-500 rounded-full animate-bounce" style={{ animationDelay: "0.4s" }}></div>
-    </div>
-  </div>
-);
+ if (loading) return <PageSkeleton variant='details' label='Loading order details' />;
 
 
 
 
-  if (error) return <p className="p-6 text-red-600">{error}</p>;
-  if (!orderData) return <p className="p-6 text-red-600">No order selected.</p>;
+  if (error) return <p role='alert' className="m-4 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700 sm:m-6">{error}</p>;
+  if (!orderData) return <p role='status' className="m-4 rounded-xl border border-slate-200 bg-white p-4 text-slate-700 sm:m-6">No order selected.</p>;
 
   const { order, user, product_details } = orderData;
 // console.log("orderData",orderData.shippingLabelDetails)
@@ -146,25 +139,26 @@ const OrderDetails = () => {
   const grandTotal =shippingCost === 0 ? (finalTotal + shippingCost).toFixed(2): null;
         // console.log("after grand")
   return (
-    <div className="p-6 bg-blue-100 min-h-screen">
+    <div className="min-h-screen bg-slate-50 p-3 sm:p-6">
       {/* Header */}
-      <div className="flex justify-between px-5 mb-6">
+      <div className="mx-auto mb-5 w-full max-w-7xl">
         <button
+          type='button'
           onClick={() => navigate("/dashboard/orders")}
-          className="flex items-center gap-2 text-blue-600 hover:text-blue-800 font-medium"
+          className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold text-blue-800 transition hover:bg-blue-50"
         >
           <FaArrowLeft /> Back to Orders
         </button>
         {/* <p>Total Orders: {count}</p> */}
       </div>
 
-      <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="mx-auto grid w-full max-w-7xl min-w-0 grid-cols-1 gap-4 xl:grid-cols-3">
         {/* LEFT COLUMN */}
-        <div className="lg:col-span-2 bg-blue-200 shadow rounded-xl p-6">
+        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6 xl:col-span-2">
           {/* Order Header */}
-          <div className="flex justify-between items-center border-b pb-4 mb-4">
-            <h2 className="text-2xl font-bold">Order {order.order_Id}</h2>
-            <div className="flex gap-2">
+          <div className="mb-4 flex flex-col gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
+            <h2 className="break-all text-xl font-bold text-slate-900 sm:text-2xl">Order {order.order_Id}</h2>
+            <div className="flex flex-wrap gap-2">
               <span className="px-3 py-1 text-sm rounded-full bg-green-100 text-green-700">
                 {order.paymentStatus}
               </span>
@@ -173,7 +167,7 @@ const OrderDetails = () => {
               </span>
             </div>
           </div>
-          <div className="flex justify-between">
+          <div className="flex flex-col justify-between gap-2 text-sm text-slate-600 sm:flex-row">
           <p>
             <span className ="font-semibold" >Order Date: </span>{new Date(order.createdAt).toLocaleString()}
           </p>
@@ -186,10 +180,10 @@ const OrderDetails = () => {
           <OrderProgress currentStatus={order.status} />
 
           {/* Action Buttons */}
-          <div className="flex justify-between my-4">
+          <div className="my-4 flex flex-wrap items-center justify-between gap-3">
             <div>
             {order.status === "Pending" && (
-              <button onClick={() => updateOrderStatus("Cancelled")} className="underline text-red-500">
+              <button type='button' onClick={() => updateOrderStatus("Cancelled")} className="min-h-10 rounded-lg px-3 text-sm font-semibold text-red-700 underline underline-offset-2">
                 Cancel Order
               </button>
             )}
@@ -197,6 +191,7 @@ const OrderDetails = () => {
             <div className="text-right gap-2">
               {order.status === "Pending" && (
                 <button
+                  type='button'
                   onClick={() => setShowConfirmPopup(true)}
                   className="px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600"
                 >
@@ -205,6 +200,7 @@ const OrderDetails = () => {
               )}
               {order.status === "Confirmed" && (
                 <button
+                  type='button'
                   onClick={() => setOpenShipping(true)}
                   className="px-4 py-2 bg-orange-500 text-white rounded-md hover:bg-orange-600"
                 >
@@ -213,6 +209,7 @@ const OrderDetails = () => {
               )}
               {order.status === "Shipped" && (
                 <button
+                  type='button'
                   onClick={() => updateOrderStatus("Out for Delivery")}
                   className="px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600"
                 >
@@ -221,6 +218,7 @@ const OrderDetails = () => {
               )}
               {order.status === "Out for Delivery" && (
                 <button
+                  type='button'
                   onClick={() => updateOrderStatus("Delivered")}
                   className="px-4 py-2 bg-green-700 text-white rounded-md hover:bg-green-800"
                 >
@@ -231,8 +229,8 @@ const OrderDetails = () => {
           </div>
 
           {/* Products */}
-          <div className="flex justify-between bg-blue-200 px-4 mb-2">
-            <h3 className="text-lg font-semibold">Products</h3>
+          <div className="mb-2 flex justify-between px-1">
+            <h3 className="text-lg font-semibold text-slate-900">Products</h3>
             {/* {order.status === "Shipped" && (
               <button
                 onClick={fetchShippingLabel}
@@ -243,7 +241,7 @@ const OrderDetails = () => {
             )} */}
           </div>
 
-          <div className="space-y-2 bg-blue-300 rounded-xl">
+          <div className="space-y-2 rounded-xl bg-slate-50">
             {Array.isArray(product_details) &&
               product_details.map((item, idx) => {
                 {/* console.log("item", item) */}
@@ -254,13 +252,13 @@ const OrderDetails = () => {
                 const subtotal = discountedPrice * quantity;
 
                 return (
-                  <div key={item.product?._id || idx} className="flex justify-between items-center border p-3 rounded-xl">
-                    <div className="flex items-center gap-4">
+                  <div key={item.product?._id || idx} className="flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 bg-white p-3">
+                    <div className="flex min-w-0 items-center gap-4">
                       {item.product?.image?.[0] && (
                         <img src={item.product.image[0]} alt={item.product_details?.name} className="w-16 h-16 rounded-lg" />
                       )}
                       <div>
-                        <p className="font-semibold">{item.product?.name}</p>
+                        <p className="break-words font-semibold text-slate-900">{item.product?.name}</p>
                         <p className="text-sm text-gray-500">
                           Price: ₹{price} | Discount: {discount}%
                         </p>
@@ -274,7 +272,7 @@ const OrderDetails = () => {
           </div>
 
           {/* Payment + Shipping */}
-          <div className="bg-blue-300 p-6 rounded-lg mt-6 space-y-4 shadow-md">
+          <div className="mt-6 space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-6">
             <p>
               <span className="font-semibold">Payment Mode:</span> {order.paymentMode}
             </p>
@@ -300,13 +298,13 @@ const OrderDetails = () => {
         </div>
 
         {/* RIGHT COLUMN */}
-        <div className="bg-blue-200 shadow rounded-xl p-6 space-y-6">
+        <div className="min-w-0 space-y-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
           <div className="flex col items-center gap-4 mb-6">
             <CgProfile className="h-16 w-16 text-blue-500 border-2 border-blue-300 rounded-full p-2" />
             <div>
               <p className="font-semibold text-gray-800">{user?.name || "Unknown"}</p>
-              <p className="flex items-center text-sm text-gray-600 gap-2"><FaEnvelope className="text-gray-500" /> {user?.email || "-"}</p>
-              <p className="flex items-center text-sm text-gray-600 gap-2"><FaPhoneAlt className="text-gray-500" /> {user?.mobile || "-"}</p>
+              <p className="flex min-w-0 items-center gap-2 break-all text-sm text-gray-600"><FaEnvelope className="shrink-0 text-gray-500" /> {user?.email || "-"}</p>
+              <p className="flex items-center gap-2 text-sm text-gray-600"><FaPhoneAlt className="shrink-0 text-gray-500" /> {user?.mobile || "-"}</p>
             </div>
           </div>
 

@@ -113,40 +113,22 @@ Payment: Stripe.js
 
 Icons: React Icons, HugeIcons
 
-Setup and Installation
+## Run locally
 
-Clone the repository
+From the frontend repository root, install dependencies and start the Vite dev
+server:
 
-git clone https://github.com/<your-username>/GroZaar-Full-Stack-Client.git
-
-cd GroZaar-Full-Stack-Client/client
-
-
-Install dependencies
-
+```sh
 npm install
-
-
-Create .env file in the root directory and add environment variables (example below).
-
-Run development server
-
 npm run dev
+```
 
+Open the local URL printed by Vite (by default, http://localhost:5173). The
+frontend expects the backend to be running at http://localhost:3000. Set
+`VITE_API_URL=http://localhost:3000` in the root `.env` file to configure the
+API URL. Restart Vite after changing `.env`.
 
-Open http://localhost:5173
- to view in your browser.
-
-Environment Variables
-
-Example .env:
-
-VITE_API_URL=https://your-backend-url.onrender.com
-VITE_STRIPE_KEY=your-stripe-publishable-key
-VITE_OTHER_KEYS=...
-
-
-Note: Replace VITE_API_URL with your live backend URL. Do not use localhost for production.
+For production, set `VITE_API_URL` to the deployed backend URL instead.
 
 Available Scripts
 Command	Description

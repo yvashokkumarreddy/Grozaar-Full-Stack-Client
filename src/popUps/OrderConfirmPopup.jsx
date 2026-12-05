@@ -32,9 +32,9 @@ const ConfirmPopup = ({ order, user, productDetails, onClose, onConfirm }) => {
   };
 
   return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-      <div className="bg-white rounded-lg shadow-lg p-6 w-96 max-h-[90vh] overflow-y-auto">
-        <h2 className="text-lg font-bold mb-4">Confirm Order</h2>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-3 sm:p-6">
+      <div role='dialog' aria-modal='true' aria-labelledby='confirm-order-title' className="my-auto max-h-[calc(100dvh-1.5rem)] w-full max-w-lg overflow-y-auto rounded-xl bg-white p-4 shadow-xl sm:p-6">
+        <h2 id='confirm-order-title' className="mb-4 text-lg font-bold text-slate-900">Confirm Order</h2>
 
         {/* ✅ Order Summary */}
         <div className="mb-4">
@@ -71,14 +71,16 @@ const ConfirmPopup = ({ order, user, productDetails, onClose, onConfirm }) => {
 
         {/* ✅ Delivery Date Picker */}
         <div className="mb-4">
-          <label className="block text-sm font-medium mb-1">
+          <label htmlFor='delivery-date' className="mb-1 block text-sm font-medium">
             Select Delivery Date <span className="text-red-500">*</span>
           </label>
           <input
             type="date"
+            id='delivery-date'
+            required
             value={deliveryDate}
             onChange={(e) => setDeliveryDate(e.target.value)}
-            className="w-full border rounded px-2 py-1"
+            className="min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2"
             min={new Date().toISOString().split("T")[0]} // today or later
           />
         </div>
@@ -86,14 +88,16 @@ const ConfirmPopup = ({ order, user, productDetails, onClose, onConfirm }) => {
         {/* ✅ Action Buttons */}
         <div className="mt-4 flex justify-end gap-3">
           <button
+            type='button'
             onClick={onClose}
-            className="px-4 py-2 bg-gray-300 rounded hover:bg-gray-400"
+            className="min-h-11 rounded-lg bg-slate-100 px-4 py-2 font-semibold text-slate-700 transition hover:bg-slate-200"
           >
             Cancel
           </button>
           <button
+            type='button'
             onClick={handleConfirm}
-            className="px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600"
+            className="min-h-11 rounded-lg bg-emerald-700 px-4 py-2 font-semibold text-white transition hover:bg-emerald-800"
           >
             Confirm
           </button>
